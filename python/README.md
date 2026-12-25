@@ -27,7 +27,7 @@ make wrapper
 
 This command will:
 
-1. Build the Fortran shared library using **fpm**  
+1. Build the Fortran shared library using **fpm** with the release profile  
 2. Install the Python package **pythermalfunctions** into your active Python environment using **pip**  
 
 The torch interface (see below) also needs PyTorch, which is not installed by default. To include it, run:
@@ -37,6 +37,7 @@ make wrapper EXTRAS=[torch]
 ```
 
 After installation, the package can be imported like any standard Python module.
+It uses the files in this folder, so do not delete it. After changes of the Fortran code, run `make wrapper` again.
 
 ---
 
@@ -93,10 +94,11 @@ dtype and device of the input.
 
 ## Tests and Benchmarks
 
-The `test/` directory contains an example Python program that:
+The `test/` directory contains Python programs that:
 
-* Compares the results of `pythermalfunctions` against the thermal functions implemented in [CosmoTransitions](https://github.com/clwainwright/CosmoTransitions)  
-* Benchmarks and compares the runtime performance of the different implementations  
+* Check the derivatives of the splines and the torch interface  
+* Compare the results of `pythermalfunctions` against the thermal functions implemented in [CosmoTransitions](https://github.com/clwainwright/CosmoTransitions)  
+* Compare the runtime performance of the different implementations  
 
 This provides both validation of numerical accuracy and a performance comparison.
 

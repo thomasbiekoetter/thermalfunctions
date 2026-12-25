@@ -39,14 +39,31 @@ thermalfunctions = { git = "https://github.com/thomasbiekoetter/thermalfunctions
 To build the package locally:
 
 ```bash
-fpm build
+fpm build --profile release
 ```
+
+The profiles `release` and `debug` contain flags for `gfortran` (default), `ifx`, `lfortran` and `nvfortran`.
+Without a profile, these flags are not used. To select another compiler, use for example:
+
+```bash
+fpm build --profile release --compiler ifx
+```
+
+> **Note:** The release profile optimizes for the CPU of the machine on which the package is compiled (`-march=native`, `-xHost`).
 
 To run the included example program:
 
 ```bash
-fpm run
+fpm run --profile release
 ```
+
+To run the test, which compares to reference values:
+
+```bash
+fpm test --profile release
+```
+
+The reference values are computed with `validation/jfunctions_reference.py` (needs `mpmath`).
 
 ---
 
@@ -107,7 +124,8 @@ use thermalfunctions__jexact, only: Jb, Jf
 
 * `Jb(x)` — bosonic thermal function
 * `Jf(x)` — fermionic thermal function
-* Uses numerical integration with a tanh-sinh rule, split at the singularities of the integrand for `x < 0`
+* The argument is the squared mass-to-temperature ratio, `x = m^2 / T^2`, and can be negative
+* Uses numerical integration with a tanh-sinh rule, split at the singularities of the integrand for `x < 0` (see `notes/tanh_sinh.tex`)
 
 Recommended when:
 
@@ -124,6 +142,10 @@ use thermalfunctions__jspline, only: Jb_spline, Jf_spline
 
 * `Jb_spline(x)` — cubic spline approximation to `Jb`
 * `Jf_spline(x)` — cubic spline approximation to `Jf`
+* `dJb_spline(x)`, `dJf_spline(x)` — first derivatives with respect to `x`
+* `d2Jb_spline(x)`, `d2Jf_spline(x)` — second derivatives with respect to `x`
+
+The splines cover `-1000 <= x <= 1000`. They are constructed at the first call, which takes a few seconds. With OpenMP, this is done once per thread.
 
 Recommended when:
 
@@ -135,7 +157,7 @@ Recommended when:
 
 ## Requirements
 
-* A modern Fortran compiler (e.g. `gfortran`, `ifx`, `nvfortran`)
+* A modern Fortran compiler (e.g. `gfortran`, `ifx`, `lfortran`, `nvfortran`)
 * Fortran Package Manager (**fpm**)
 
 ---
