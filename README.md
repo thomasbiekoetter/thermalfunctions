@@ -14,7 +14,7 @@ For details on the Python bindings and usage examples, see the `python/` directo
 * Fermionic thermal one-loop function ( J_f(x) )
 * Two computation modes:
 
-  1. **Exact mode**: direct numerical integration using **QUADPACK**
+  1. **Exact mode**: direct numerical integration with a **tanh-sinh rule**
   2. **Spline mode**: cubic spline interpolation of precomputed exact values
 * **Python interface** for calling the thermal functions from Python
 
@@ -83,7 +83,7 @@ program main
   write(*,*)
   write(*,*) "Fermions:"
   write(*,*)
-  do i = 0, 10, 2
+  do i = -10, 10, 2
     x = real(i, wp)
     write(*,*) "x          =", x
     write(*,*) "Jf_exact   =", Jf(x)
@@ -107,7 +107,7 @@ use thermalfunctions__jexact, only: Jb, Jf
 
 * `Jb(x)` — bosonic thermal function
 * `Jf(x)` — fermionic thermal function
-* Uses adaptive numerical integration (QUADPACK)
+* Uses numerical integration with a tanh-sinh rule, split at the singularities of the integrand for `x < 0`
 
 Recommended when:
 

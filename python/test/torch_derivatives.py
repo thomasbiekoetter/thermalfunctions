@@ -12,7 +12,7 @@ from pythermalfunctions.jtorch import _dJb
 from pythermalfunctions.jtorch import _dJf
 
 
-x_np = np.linspace(1e-2, 10, 50)
+x_np = np.concatenate([np.linspace(-50, -0.1, 50), np.linspace(1e-2, 10, 50)])
 
 for J, dJ, J_s, dJ_s, d2J_s, l in zip(
         [Jb, Jf], [_dJb.apply, _dJf.apply],

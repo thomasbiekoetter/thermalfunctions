@@ -1,11 +1,13 @@
 PC = python
 FC = gfortran
+# Optional dependencies, e.g. make wrapper EXTRAS=[torch]
+EXTRAS =
 
+# With the runpath $ORIGIN, the libraries find each other in their own folder
 wrapper:
-	fpm install --compiler=$(FC) --flag="-fPIC" --prefix=./pythermalfunctions/
-	cd pythermalfunctions/lib && patchelf --set-rpath '$$ORIGIN' libthermalfunctions.so
-	cd pythermalfunctions/lib && patchelf --set-rpath '$$ORIGIN' libcubicsplines.so
-	$(PC) -m pip install -e .
+	fpm install --compiler=$(FC) --profile=release \
+		--link-flag '-Wl,-rpath,$$ORIGIN' --prefix=./pythermalfunctions/
+	$(PC) -m pip install -e ".$(EXTRAS)"
 
 clean:
 	$(PC) -m pip uninstall pythermalfunctions

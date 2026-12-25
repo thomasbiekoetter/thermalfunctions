@@ -14,26 +14,12 @@ To build and install the Python interface, the following tools must be available
 * **Python** (with `pip`)  
 * **gfortran**  
 * **fpm** (Fortran Package Manager)  
-* **patchelf**  
-
-> **Note:** `patchelf` is required to correctly patch the generated shared library.  
-> It can be installed either via your system package manager or via pip:  
-
-```
-pip install patchelf
-```
 
 ---
 
 ## Installation
 
-From the root directory of the project, run the following command to build the Fortran library:
-
-```
-fpm build --flag="-fPIC"
-```
-
-The navigate to the python subfolder and run the Makefile:
+Navigate to the python subfolder and run the Makefile:
 
 ```
 make wrapper
@@ -42,8 +28,13 @@ make wrapper
 This command will:
 
 1. Build the Fortran shared library using **fpm**  
-2. Patch the resulting shared object using **patchelf**  
-3. Install the Python package **pythermalfunctions** into your active Python environment using **pip**  
+2. Install the Python package **pythermalfunctions** into your active Python environment using **pip**  
+
+The torch interface (see below) also needs PyTorch, which is not installed by default. To include it, run:
+
+```
+make wrapper EXTRAS=[torch]
+```
 
 After installation, the package can be imported like any standard Python module.
 
@@ -71,7 +62,7 @@ res_exact = Jb(ysq)
 res_spline = Jb_spline(ysq)
 ```
 
-* `Jb`, `Jf` – Numerical evaluation via direct integration (using `quadpack`)  
+* `Jb`, `Jf` – Numerical evaluation via direct integration (tanh-sinh rule)  
 * `Jb_spline`, `Jf_spline` – Fast spline-interpolated approximations based on precomputed tables  
 
 All functions take a single argument `ysq` corresponding to the squared mass-to-temperature ratio.

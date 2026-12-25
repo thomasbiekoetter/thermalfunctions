@@ -6,9 +6,18 @@ import torch
 
 
 N = 1000
-xmin = 1e-3
-xmax = 10
+xmin = -60
+xmax = 20
 x_np = np.linspace(xmin, xmax, N)
+
+# Kinks of the first derivatives, where np.gradient is not accurate
+kinks = {'Jb': [0.0, -4 * np.pi**2], 'Jf': [0.0, -np.pi**2]}
+
+
+def max_diff(diff, x, name):
+    """Largest difference for distances > 1 from the kinks."""
+    mask = np.all([np.abs(x - k) > 1.0 for k in kinks[name]], axis=0)
+    return np.max(np.abs(diff[mask]))
 
 
 for J, l in zip([Jb, Jf], ['Jb', 'Jf']):
@@ -38,3 +47,5 @@ for J, l in zip([Jb, Jf], ['Jb', 'Jf']):
     plt.savefig(name)
     print(l + ': max abs difference dJ: ', np.max(np.abs(dy - dy_num)))
     print(l + ': max abs difference d2J:', np.max(np.abs(d2y - d2y_num)))
+    print(l + ': away from kinks, dJ:   ', max_diff(dy - dy_num, x_np, l))
+    print(l + ': away from kinks, d2J:  ', max_diff(d2y - d2y_num, x_np, l))

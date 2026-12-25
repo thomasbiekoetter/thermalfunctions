@@ -23,5 +23,16 @@ source-form = "free"
 [dependencies]
 openmp = "*"
 cubicsplines = { git = "https://github.com/thomasbiekoetter/cubicsplines.git" }
-quadpack = { git = "https://github.com/thomasbiekoetter/quadpack.git" }
 
+[features]
+debug.flags = "-g -O0 -fPIC"
+debug.gfortran.flags = "-fbounds-check -fbacktrace -Wall -Wuninitialized -fmax-errors=1 -fcheck=all -ffpe-trap=invalid,zero,overflow"
+debug.ifx.flags = "-check bounds -check pointer -traceback -fp-model=precise"
+debug.lfortran.flags = "--cpp --legacy-array-sections --realloc-lhs-arrays --array-bounds-checking --fpe-trap=invalid,zero,overflow"
+release.flags = "-O3 -fPIC"
+release.gfortran.flags = "-march=native -fmax-errors=1 -ffixed-line-length-none -fno-range-check"
+release.ifx.flags = "-xHost -fp-model=precise"
+release.lfortran.flags = "--cpp --legacy-array-sections --realloc-lhs-arrays --fast --no-fast-math"
+[profiles]
+debug = ["debug"]
+release = ["release"]

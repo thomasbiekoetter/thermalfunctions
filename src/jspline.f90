@@ -134,34 +134,37 @@ contains
     real(wp), intent(in) :: b
     integer, intent(in) :: N
 
+    real(wp) :: x(N)
     integer :: i
 
-    Nf = N
-    yf = logspace(a, b, Nf)
+    x = logspace(a, b, N)
+
+    ! Same grid for negative and positive arguments
+    Nf = 2 * N
+    allocate(yf(Nf))
     allocate(ff(Nf))
     allocate(b_Jf(Nf))
     allocate(c_Jf(Nf))
     allocate(d_Jf(Nf))
+    do i = 1, N
+      yf(i) = -x(N - i + 1)
+      yf(N + i) = x(i)
+    end do
     do i = 1, Nf
       ff(i) = Jf(yf(i))
     end do
     call spline_construct(  &
       yf, ff, b_Jf, c_Jf, d_Jf, Nf)
 
-    Nb = 2 * N
+    Nb = Nf
+    yb = yf
     allocate(b_Jb(Nb))
     allocate(c_Jb(Nb))
     allocate(d_Jb(Nb))
-    allocate(yb(Nb))
     allocate(fb(Nb))
-    do i = 1, N
-      yb(i) = -yf(N - i + 1)
-      yb(N + i) = yf(i)
-    end do
     do i = 1, Nb
       fb(i) = Jb(yb(i))
     end do
-
     call spline_construct(  &
       yb, fb, b_Jb, c_Jb, d_Jb, Nb)
 

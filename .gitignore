@@ -4,3 +4,4 @@ pythermalfunctions.egg-info/
 __pycache__/
 *.so
 *.mod
+*.pdf

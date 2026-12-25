@@ -26,7 +26,7 @@ program main
   write(*,*)
   write(*,*) "Fermions:"
   write(*,*)
-  do i = 0, 10, 2
+  do i = -10, 10, 2
     x = real(i, wp)
     write(*,*) "x          =", x
     write(*,*) "Jf_exact   =", Jf(x)

@@ -14,12 +14,12 @@ dependencies = ["numpy", "cosmoTransitions"]
 optional-dependencies = { torch = ["torch"] }
 urls = { Homepage = "https://github.com/thomasbiekoetter/thermalfunctions" }
 
-[tools.setuptools]
+[tool.setuptools]
 include-package-data = true
 
-[tools.setuptools.packages.find]
+[tool.setuptools.packages.find]
 where = ["."]
 include = ["pythermalfunctions"]
 
-[tools.setuptools.package-data]
-"pycopa" = ["lib/*.so"]
+[tool.setuptools.package-data]
+"pythermalfunctions" = ["lib/*.so"]

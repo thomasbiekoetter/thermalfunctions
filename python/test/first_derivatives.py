@@ -7,11 +7,20 @@ import numpy as np
 
 
 N = 1000
-xmin = 1e-4
-xmax = 10
+xmin = -60
+xmax = 20
 x = np.linspace(xmin, xmax, N)
 y = np.zeros(shape=x.shape)
 dy = np.zeros(shape=x.shape)
+
+# Kinks of the first derivatives, where np.gradient is not accurate
+kinks = {'Jb': [0.0, -4 * np.pi**2], 'Jf': [0.0, -np.pi**2]}
+
+
+def max_diff(diff, x, name):
+    """Largest difference for distances > 1 from the kinks."""
+    mask = np.all([np.abs(x - k) > 1.0 for k in kinks[name]], axis=0)
+    return np.max(np.abs(diff[mask]))
 
 
 for J, dJ, l in zip([Jb, Jf], [dJb, dJf], ['dJb', 'dJf']):
@@ -29,5 +38,6 @@ for J, dJ, l in zip([Jb, Jf], [dJb, dJf], ['dJb', 'dJf']):
     ax2.set_xlabel('x')
     name = l + '_check.pdf'
     plt.savefig(name)
-    print('max abs difference:', np.max(np.abs(dy - dy_num)))
+    print(l + ': max abs difference:', np.max(np.abs(dy - dy_num)))
+    print(l + ': away from kinks:   ', max_diff(dy - dy_num, x, l[1:]))
 

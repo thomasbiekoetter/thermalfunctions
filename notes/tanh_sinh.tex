@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\code}[1]{\texttt{#1}}
+\DeclareMathOperator{\re}{Re}
+
+\title{\Large Computation of $J_b$ and $J_f$ with a tanh-sinh rule}
+\author{Notes for the package \code{thermalfunctions}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{The integrals}
+
+With $y = m^2/T^2$, the package computes
+\begin{equation}
+  J_b(y) = \re \int_0^\infty \dd x\, x^2 \log(1 - e^{-z}) , \quad
+  J_f(y) = -\re \int_0^\infty \dd x\, x^2 \log(1 + e^{-z}) , \quad
+  z = \sqrt{x^2 + y} .
+\end{equation}
+For $y \geq 0$ the integrands are smooth for $x > 0$. For $y < 0$, $z$ is
+imaginary if $x^2 < -y$. With $z = i\theta$ and $\theta = \sqrt{-y - x^2}$,
+\begin{equation}
+  \re \log\left(1 - e^{-i\theta}\right)
+    = \log\left| 2 \sin\tfrac{\theta}{2} \right| , \qquad
+  \re \log\left(1 + e^{-i\theta}\right)
+    = \log\left| 2 \cos\tfrac{\theta}{2} \right| .
+\end{equation}
+These have logarithmic singularities at
+\begin{equation}
+  x_n = \sqrt{-y - \theta_n^2} , \qquad
+  \theta_n =
+  \begin{cases}
+    2 \pi n        & \text{for } J_b , \\
+    \pi + 2 \pi n  & \text{for } J_f ,
+  \end{cases}
+  \qquad n = 0, 1, 2, \ldots, \quad \theta_n^2 \leq -y ,
+  \label{eq:xn}
+\end{equation}
+see Fig.~\ref{fig:g}(a). They are integrable, but a rule that does not know
+their positions converges slowly. If it chooses its points adaptively, its error
+also jumps from one value of $y$ to the next, which gives wiggles in a spline
+through the results.
+
+\section{The tanh-sinh rule}
+
+The rule~\cite{Takahasi:1974} computes an integral over a finite interval
+$[x_1, x_2]$ with the substitution
+\begin{equation}
+  x(t) = \frac{x_1 + x_2}{2} + \frac{x_2 - x_1}{2} \tanh s , \qquad
+  s = \frac{\pi}{2} \sinh t ,
+\end{equation}
+which maps $-\infty < t < \infty$ to $x_1 < x < x_2$. This gives
+\begin{equation}
+  \int_{x_1}^{x_2} \dd x\, f(x) = \int_{-\infty}^{\infty} \dd t\, g(t) , \qquad
+  g(t) = (x_2 - x_1)\, w(t)\, f(x(t)) , \qquad
+  w(t) = \frac{\pi}{4} \frac{\cosh t}{\cosh^2 s} .
+\end{equation}
+The integral over $t$ is computed with equidistant points,
+\begin{equation}
+  \int_{x_1}^{x_2} \dd x\, f(x) \approx
+  h \sum_{i=-N}^{N} g(i h) , \qquad h = \frac{1}{16} , \quad N = 56 .
+  \label{eq:sum}
+\end{equation}
+
+\paragraph{Why singular end points are harmless.}
+The distance of $x(t)$ to the closer end point is
+\begin{equation}
+  \delta(t) = \frac{x_2 - x_1}{1 + e^{2|s|}}
+  \approx (x_2 - x_1) \exp\left(-\tfrac{\pi}{2} e^{|t|}\right) .
+  \label{eq:dist}
+\end{equation}
+It decreases double exponentially, and so does the weight $w(t)$. If $f$
+diverges like $\log\delta$, it only grows like $e^{|t|}$. Therefore, $g(t)$ goes
+to zero smoothly and extremely fast at both ends, see Fig.~\ref{fig:g}(b). At the
+last point, $|t| = Nh = 3.5$, the weight is about $10^{-21}$, so that the rest
+of the sum can be neglected.
+
+\paragraph{Why equidistant points are enough.}
+For a function that is analytic in a strip $|\mathrm{Im}\, t| < d$ and falls off
+fast enough, the error of the sum decreases like $e^{-2\pi d/h}$. Halving $h$
+thus roughly doubles the number of correct digits, until rounding errors
+dominate (Table~\ref{tab:conv}). This requires that $f$ is analytic
+\emph{between} the end points. Hence, the integral is split at all
+singularities.
+
+\begin{figure}
+  \centering
+  \includegraphics{tanh_sinh_figure.pdf}
+  \caption{(a) Integrand of $J_b$ for $y = -100$, with singularities at
+    $x_1 \approx 7.78$ and $x_0 = 10$. (b) The function $g(t)$ for the part
+    between the two singularities. The dots are the points used in the sum.}
+  \label{fig:g}
+\end{figure}
+
+\section{Application to \texorpdfstring{$J_b$ and $J_f$}{Jb and Jf}}
+
+\paragraph{Splitting (\code{J\_integral}).}
+The end points of the parts are
+\begin{itemize}
+  \item for $y < 0$: $x = 0$ and all $x_n$ of Eq.~\eqref{eq:xn}. For $J_f$ also
+    $x = \sqrt{-y}$, where the integrand is finite, but has a term
+    proportional to $z = \sqrt{x^2 + y}$ for larger $x$;
+  \item then, starting from the last of these points (from $x = 0$ for
+    $y \geq 0$), three parts of length 1, 9 and 90 for the exponential tail.
+    The neglected rest is suppressed by about $e^{-100}$ for $y \leq 0$.
+\end{itemize}
+Each part needs $2N + 1 = 113$ evaluations of the integrand, for example 339 for
+$y \geq 0$. The number of points does not depend on the integrand, so there are
+no jumps from adaptive decisions.
+
+\paragraph{Avoiding cancellations (\code{tanh\_sinh}).}
+Close to a singularity at $x^2 = -y$, computing $x^2 + y$ from the rounded $x$
+would lose all digits. Instead, $\delta$ is computed from Eq.~\eqref{eq:dist},
+and $z^2$ from its value at the closer end point,
+\begin{equation}
+  z^2 = z_1^2 + \delta\, (x_1 + x) \quad (t < 0) , \qquad
+  z^2 = z_2^2 - \delta\, (x_2 + x) \quad (t \geq 0) ,
+\end{equation}
+where $z_{1,2}^2 = -\theta_n^2$ is known exactly at the singularities. This is
+accurate for $\theta_0 = 0$ of $J_b$, where $z_{1,2}^2 = 0$. At the other
+singularities, a rounding error remains in the logarithm, but only for points
+with a negligible weight.
+
+\paragraph{Logarithms (\code{log\_term}, \code{log\_1p}).}
+For large $z$, $1 \pm e^{-z}$ loses the digits of $e^{-z}$. Therefore, the
+identity
+\begin{equation}
+  \log(1 + u) = 2 \operatorname{artanh} \frac{u}{2 + u}
+\end{equation}
+is used with $u = \pm e^{-z}$. For bosons with $0 \leq z < 1$, the cancellation
+in $1 - e^{-z}$ is avoided with
+$\log(1 - e^{-z}) = \log\left(2 \sinh\frac{z}{2}\right) - \frac{z}{2}$.
+
+\section{Accuracy}
+
+\begin{table}[t]
+  \centering
+  \begin{tabular}{lcccc}
+    \toprule
+    & $h = 1/2$ & $h = 1/4$ & $h = 1/8$ & $h = 1/16$ \\
+    \midrule
+    $J_b(-100)$ & $7 \cdot 10^{-2}$ & $3 \cdot 10^{-7}$ & $2 \cdot 10^{-14}$ & $6 \cdot 10^{-14}$ \\
+    $J_f(-100)$ & $3 \cdot 10^{-2}$ & $2 \cdot 10^{-9}$ & $5 \cdot 10^{-15}$ & $2 \cdot 10^{-15}$ \\
+    $J_b(-1)$   & $2 \cdot 10^{-3}$ & $4 \cdot 10^{-7}$ & $2 \cdot 10^{-12}$ & $< 10^{-15}$ \\
+    $J_b(1)$    & $4 \cdot 10^{-4}$ & $2 \cdot 10^{-6}$ & $6 \cdot 10^{-12}$ & $< 10^{-15}$ \\
+    $J_b(100)$  & $7 \cdot 10^{-3}$ & $1 \cdot 10^{-5}$ & $7 \cdot 10^{-10}$ & $< 10^{-15}$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Relative error for different step sizes $h$ with $Nh = 3.5$, in
+    double precision. The package uses $h = 1/16$.}
+  \label{tab:conv}
+\end{table}
+
+The reference values are computed with \code{mpmath} and at least 45 digits.
+The 14 values of $y$ between $-990$ and $1000$ used in \path{test/jfunctions.f90}
+were confirmed with a Gauss-Legendre rule, see
+\path{validation/jfunctions_reference.py}. At these points, the relative error of
+$J_b$ and $J_f$ is below $10^{-15}$ for $y \geq 0$ and at most about $2 \cdot 10^{-14}$
+for $y < 0$. Beyond them:
+\begin{itemize}
+  \item For $y \ll 0$, contributions of opposite sign cancel, and the relative
+    error grows slowly, to $6 \cdot 10^{-13}$ for $J_f(-10^4)$. It is also larger
+    close to the zeros of $J_b$ and $J_f$.
+  \item For very large $y$, the integrand falls off more slowly compared to its
+    maximum, and the upper limit $x = 100$ matters. The relative error of $J_b$ is
+    still below $10^{-15}$ at $y = 10^4$, but $10^{-6}$ at $y = 10^5$, where
+    $J_b \approx -3 \cdot 10^{-134}$.
+  \item The accuracy is not reduced if $-y$ is close to one of the $\theta_n^2$,
+    where a new singularity appears at $x = 0$, because this is an end point of
+    the first part. $J_b$ and $J_f$ themselves are not smooth there, which limits
+    a cubic spline, but not the direct integration.
+\end{itemize}
+
+\section{Comparison with CosmoTransitions}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics{comparison_figure.pdf}
+  \caption{$J_b$ (left) and $J_f$ (right) compared with CosmoTransitions. Top:
+    functions, for \code{thermalfunctions} from the direct integration. Middle:
+    derivatives of the splines, and from the direct integration of
+    CosmoTransitions, which provides them only for $y \geq 0$. In both rows, the direct
+    integration of CosmoTransitions is shown as dots at selected points. Bottom: absolute difference of the functions. The
+    dotted lines show $y_{\min}$, below which the splines of CosmoTransitions are
+    constant.}
+  \label{fig:ct}
+\end{figure}
+
+Fig.~\ref{fig:ct} compares the results with the module \code{finiteT} of
+CosmoTransitions~\cite{Wainwright:2011kj}. It provides a direct integration with
+the adaptive QUADPACK routines of \code{scipy}, and a cubic spline. For $y < 0$, the
+direct integration is split at $x = \sqrt{-y}$, but not at the other
+singularities.
+\begin{itemize}
+  \item \textbf{Spline.} Down to $y_{\min} = -3.72$ for $J_b$ and $-6.82$ for
+    $J_f$, the splines agree with our results. Below $y_{\min}$, where $J_b$ and
+    $J_f$ have their first minimum, CosmoTransitions deliberately keeps the
+    functions constant and the derivatives zero. The actual functions oscillate
+    with growing amplitude.
+  \item \textbf{Direct integration.} The results agree well where there is
+    no singularity inside the integration intervals. For more negative $y$, the
+    differences become larger and jump from point to point, up to $10^{-4}$ for
+    $J_b$. This is the error of the adaptive integration.
+\end{itemize}
+The splines of \code{thermalfunctions} cover $-1000 \leq y \leq 1000$ for both
+functions. The kinks of $\dd J_b / \dd y$ at $y = 0$ and $y = -4\pi^2$ and of
+$\dd J_f / \dd y$ at $y = -\pi^2$ are at the values $y = -\theta_n^2$, where a new
+singularity appears.
+
+\begin{thebibliography}{9}
+\bibitem{Takahasi:1974}
+  H.~Takahasi and M.~Mori,
+  \emph{Double exponential formulas for numerical integration},
+  Publ.\ Res.\ Inst.\ Math.\ Sci.\ \textbf{9} (1974) 721--741.
+\bibitem{Wainwright:2011kj}
+  C.~L.~Wainwright,
+  \emph{CosmoTransitions: Computing cosmological phase transition temperatures
+  and bubble profiles with multiple fields},
+  Comput.\ Phys.\ Commun.\ \textbf{183} (2012) 2006--2013, arXiv:1109.4189.
+\end{thebibliography}
+
+\end{document}
